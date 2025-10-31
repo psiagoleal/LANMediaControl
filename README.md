@@ -1,112 +1,121 @@
-```markdown
 # 🎵 Remote Media Control (Python + Flask)
 
-Controle a reprodução de mídia do seu Windows via navegador (iOS/Android/PC) com uma interface web elegante e funcionalidades avançadas como capa do álbum e letras.
+Controle a reprodução de mídia do seu Windows via navegador (iOS/Android/PC) com uma interface web simples.
 
 ![Interface Demo](https://via.placeholder.com/800x500.png?text=Remote+Media+Control+Interface)
 
 ## ✨ Funcionalidades
 
-- **Controles Básicos:** Play/Pause, Próxima Faixa, Faixa Anterior
-- **Controle de Volume:** Slider interativo para ajuste do volume do sistema
-- **Informações da Música:** Exibe título, artista e capa do álbum (auto-detectado)
-- **Letras Integradas:** Busca automática de letras via Genius API
-- **Interface Responsiva:** Compatível com dispositivos móveis e desktop
-- **Zero Instalação:** Basta um navegador moderno
+- Controles: Play/Pause, Próxima Faixa, Faixa Anterior
+- Controle de volume do sistema (Windows)
+- Informações básicas da faixa (mock)
+- Interface responsiva em [templates/player.html](/mnt/c/Git/LANMediaControl/templates/player.html)
 
 ## 📦 Pré-requisitos
 
-- Python 3.10+
+- Python 3.12
 - Windows 10/11
-- Aplicativo de música em execução (YouTube Music, Apple Music, Spotify, etc.)
-- Dispositivos na mesma rede local
+- Mesmo Wi‑Fi para acessar via rede local
 
-## 🚀 Instalação
+## 🛠 Stack
 
-1. **Clone o repositório:**
+- Web: Flask
+- Mídia/Teclas: keyboard
+- Volume (Windows): pycaw + comtypes
+- HTTP: requests
+
+Arquivos principais:
+- Entrada: [main.py](/mnt/c/Git/LANMediaControl/main.py) → chama [`server.run`](/mnt/c/Git/LANMediaControl/server.py)
+- App Flask: [server.py](/mnt/c/Git/LANMediaControl/server.py)
+- Página: [templates/player.html](/mnt/c/Git/LANMediaControl/templates/player.html)
+- Config do projeto: [pyproject.toml](/mnt/c/Git/LANMediaControl/pyproject.toml)
+
+## 🚀 Setup com uv (recomendado)
+
+1) Instale o uv (https://docs.astral.sh/uv/getting-started/)
+
+2) Adicione as dependências ao projeto:
+```sh
+uv add flask requests keyboard pycaw comtypes
+```
+
+3) (Opcional) Defina variáveis de ambiente:
+- API_KEY: token do Genius (se desejar buscar letras)
+- SERVER_IP: IP de bind (padrão: 0.0.0.0)
+- PORT: porta (padrão: 5000)
+- FLASK_DEBUG: 1/0 para habilitar/disable debug (padrão: 1)
+
+Exemplos:
+- PowerShell:
+```powershell
+$env:API_KEY="seu_token"
+$env:SERVER_IP="0.0.0.0"
+$env:PORT="5000"
+$env:FLASK_DEBUG="1"
+```
+- CMD:
+```bat
+set API_KEY=seu_token
+set SERVER_IP=0.0.0.0
+set PORT=5000
+set FLASK_DEBUG=1
+```
+- Bash:
 ```bash
-git clone https://github.com/seu-usuario/remote-media-control.git
-cd remote-media-control
+export API_KEY=seu_token
+export SERVER_IP=0.0.0.0
+export PORT=5000
+export FLASK_DEBUG=1
 ```
 
-2. **Crie um ambiente virtual (recomendado):**
-```bash
-python -m venv venv
-venv\Scripts\activate
+Observação: Um arquivo `.env` não é carregado automaticamente pelo código atual. Para usá-lo, instale `python-dotenv` e carregue-o no início de [server.py](/mnt/c/Git/LANMediaControl/server.py).
+
+## ▶ Execução
+
+- Com uv:
+```sh
+uv run python main.py
 ```
 
-3. **Instale as dependências:**
-```bash
-pip install -r requirements.txt
+- Python puro:
+```sh
+python main.py
 ```
 
-4. **Configure a API do Genius (opcional para letras):**
-   - Crie uma conta em [Genius API](https://genius.com/api-clients)
-   - Gere um token de acesso
-   - Crie um arquivo `.env` na raiz do projeto:
-```ini
-GENIUS_API_KEY=seu_token_aqui
-```
+Acesse no navegador:
+- Local: http://localhost:5000
+- Rede: http://SEU_IP:5000
 
-## 🖥 Uso
+## 🔌 Endpoints
 
-1. **Inicie o servidor:**
-```bash
-python server.py
-```
+- GET `/` → Renderiza [templates/player.html](/mnt/c/Git/LANMediaControl/templates/player.html)
+- GET `/track-info` → JSON com info da faixa mock
+- POST `/control` → body: `{"action":"playpause"|"next"|"previous"}`
+- POST `/volume` → body: `{"level": 0..100}`
 
-2. **Acesse o painel de controle:**
-   - Abra seu navegador em qualquer dispositivo na mesma rede
-   - Acesse: `http://[IP_DO_PC]:5000`
-   
-   **Exemplo:** `http://192.168.1.100:5000`
+Implementação no app:
+- Entrada: [`main.main`](/mnt/c/Git/LANMediaControl/main.py)
+- Servidor: [`server.app`](/mnt/c/Git/LANMediaControl/server.py), [`server.run`](/mnt/c/Git/LANMediaControl/server.py)
 
-3. **(Opcional)** Fixe no iOS:
-   - No Safari: Compartilhar → "Adicionar à Tela de Início"
+## 📝 Notas
 
-## ⚙ Configuração
-
-### Personalização Avançada
-| Arquivo               | Descrição                          |
-|-----------------------|-----------------------------------|
-| `templates/player.html` | Interface web (HTML/CSS/JS)      |
-| `static/styles.css`   | Estilos personalizados           |
-| `config.json`         | Configurações do servidor        |
-
-### Variáveis de Ambiente
-```ini
-# .env
-GENIUS_API_KEY=your_api_key_here  # Para letras
-SERVER_IP=0.0.0.0                # IP de binding
-PORT=5000                         # Porta do servidor
-```
-
-## 🛠 Técnicas Utilizadas
-
-- **Media Keys Simulation:** Biblioteca `keyboard` para controle global de mídia
-- **Volume Control:** Integração com Windows Audio Session via `pycaw`
-- **Web Interface:** Flask + Bootstrap 5 para UI responsiva
-- **Lyrics API:** Integração com Genius.com para busca de letras
-
-## 📝 Notas Técnicas
-
-1. **Compatibilidade de Players:**
-   - Funciona com qualquer player que responda a teclas de mídia globais
-   - Melhor experiência com navegadores (YouTube Music, Spotify Web)
-
-2. **Segurança:**
-   - Mantenha o uso apenas em redes locais confiáveis
-   - Não exponha a porta 5000 à internet pública
-
-3. **Limitações Conhecidas:**
-   - Capa do álbum não funciona com Apple Music desktop
-   - Letras requerem conta no Genius API
+- Em alguns sistemas, para enviar teclas de mídia com `keyboard`, pode ser necessário executar como Administrador.
+- `pycaw` funciona apenas em Windows.
+- O campo de letras depende de `API_KEY` do Genius e implementação adicional de scraping/parse.
 
 ## 📄 Licença
 
-Este projeto é licenciado sob a Licença MIT - veja [LICENSE](LICENSE) para detalhes.
+MIT
 
 ---
+## Apoie
 
-**Feito com ❤️ por Iago Leal** | [☕ Apoie o criador](https://www.buymeacoffee.com/psiagoleal)
-```
+**Feito com ❤️ por Iago Leal** | [☕ Apoie o criador]
+
+Se este projeto ajudou você, considere apoiar:
+
+- Buy Me a Coffee: https://buymeacoffee.com/psiagoleal
+
+<a href="https://buymeacoffee.com/psiagoleal" target="_blank" rel="noopener">
+  <img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" alt="Buy Me A Coffee" height="41" width="174" />
+</a>

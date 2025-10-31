@@ -69,5 +69,17 @@ def track_info():
     # https://github.com/serialoverflow/MediaControl
     return jsonify(CURRENT_TRACK_INFO)
 
+# Novo: função para iniciar o servidor a partir do main.py
+def run(host: str | None = None, port: int | None = None, debug: bool | None = None):
+    """Inicia o servidor Flask. Usa SERVER_IP, PORT e FLASK_DEBUG do ambiente por padrão."""
+    resolved_host = host or os.getenv("SERVER_IP", "0.0.0.0")
+    resolved_port = int(port or os.getenv("PORT", "5000"))
+    if debug is None:
+        debug_env = os.getenv("FLASK_DEBUG", "1")
+        resolved_debug = debug_env.lower() in ("1", "true", "yes", "on")
+    else:
+        resolved_debug = debug
+    app.run(host=resolved_host, port=resolved_port, debug=resolved_debug)
+
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    run()
